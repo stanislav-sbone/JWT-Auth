@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 
 export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
     if (req.method === 'OPTIONS') {
-        next()
+        return next()
     }
 
     try {

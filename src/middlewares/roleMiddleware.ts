@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 export const roleMiddleware = (allowedRoles: string[]) => {
     return function (req: Request, res: Response, next: NextFunction) {
         if (req.method === 'OPTIONS') {
-            next()
+            return next()
         }
 
         try {
@@ -16,9 +16,8 @@ export const roleMiddleware = (allowedRoles: string[]) => {
                 userId: string;
                 username: string;
                 roles: string[];
-                iat?: number;
-                exp?: number;
             };
+            (req as any).user = decoded;
             
             const hasRole = decoded.roles.some(role => allowedRoles.includes(role));
 

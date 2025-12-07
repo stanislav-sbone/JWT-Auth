@@ -7,7 +7,7 @@ export const generateAccessToken = (id: string, username: string, roles: string[
     }
 
     const payload = {
-        id,
+        userId: id,
         username,
         roles
     }
