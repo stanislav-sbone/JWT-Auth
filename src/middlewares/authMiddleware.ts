@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import type { JWTPayload } from '../types/express';
 
 export const authMiddleware = (
   req: Request,
@@ -15,8 +16,13 @@ export const authMiddleware = (
     if (!token) {
       return res.status(401).json({ message: 'Нет доступа' });
     }
-    const decodedData = jwt.verify(token, process.env.JWT_SECRET!);
-    (req as any).user = decodedData;
+
+    const decodedData = jwt.verify(
+      token,
+      process.env.JWT_SECRET!
+    ) as JWTPayload;
+
+    req.user = decodedData;
 
     next();
   } catch (error) {

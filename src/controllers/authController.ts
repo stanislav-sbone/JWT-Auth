@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { validationResult } from 'express-validator';
 import authService from '../services/authService';
 
-class authContoller {
+class authController {
   async registration(req: Request, res: Response) {
     try {
       const errors = validationResult(req);
@@ -23,7 +23,7 @@ class authContoller {
 
       const result = await authService.registerUser(username, password);
 
-      return res.status(200).json(result);
+      return res.status(201).json(result);
     } catch (error) {
       console.error('Registration error:', error);
 
@@ -35,6 +35,13 @@ class authContoller {
 
   async login(req: Request, res: Response) {
     try {
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({
+          message: 'Ошибка при входе',
+          errors: errors.array(),
+        });
+      }
       const { username, password } = req.body;
 
       if (!username || !password) {
@@ -49,7 +56,7 @@ class authContoller {
     } catch (error) {
       console.error('Login error:', error);
 
-      return res.status(400).json({
+      return res.status(401).json({
         message: error instanceof Error ? error.message : 'Ошибка входа',
       });
     }
@@ -70,4 +77,4 @@ class authContoller {
   }
 }
 
-export default new authContoller();
+export default new authController();

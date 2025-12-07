@@ -1,5 +1,4 @@
 import type { NextFunction, Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
 
 export const roleMiddleware = (allowedRoles: string[]) => {
   return function (req: Request, res: Response, next: NextFunction) {
@@ -7,28 +6,18 @@ export const roleMiddleware = (allowedRoles: string[]) => {
       return next();
     }
 
-    try {
-      const token = req.headers.authorization?.split(' ')[1];
-      if (!token) {
-        return res.status(401).json({ message: 'Нет доступа' });
-      }
-      const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
-        userId: string;
-        username: string;
-        roles: string[];
-      };
-      (req as any).user = decoded;
-
-      const hasRole = decoded.roles.some((role) => allowedRoles.includes(role));
-
-      if (!hasRole) {
-        return res.status(401).json({ message: 'Нет доступа' });
-      }
-
-      next();
-    } catch (error) {
-      console.error(error);
-      return res.status(401).json({ message: 'Нет доступа' });
+    if (!req.user) {
+      return res
+        .status(401)
+        .json({ message: 'Пользователь не аутентифицирован' });
     }
+
+    const hasRole = req.user.roles.some((role) => allowedRoles.includes(role));
+
+    if (!hasRole) {
+      return res.status(403).json({ message: 'Недостаточно прав доступа' });
+    }
+
+    next();
   };
 };

@@ -26,7 +26,7 @@ class AuthService {
     await user.save();
 
     return {
-      message: 'Пользовательно успешно зарегистрирован',
+      message: 'Пользователь успешно зарегистрирован',
       userId: user._id,
     };
   }
